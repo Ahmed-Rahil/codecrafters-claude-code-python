@@ -103,12 +103,17 @@ def main():
                 with open(argument_file_path["file_path"], "r", encoding="utf-8") as file:
                     content = file.read()
                     messages.append({
-                        "role":"tool",
-                        "tool_call_id" : tool_call.id,
-                        "content" : content
+                        "role":"user",
+                        "content":[
+                            {
+                                "type":"tool_result",
+                                "tool_use_id": tool_call.id,
+                                "content": content
+                            }
+                        ]
                     })
                         #print(content)
-            if tool_call.function.name == "Write":
+            elif tool_call.function.name == "Write":
                 args = json.loads(tool_call.function.arguments)
                 with open(args["file_path"], "w", encoding="utf-8") as file:
                     file.write(args["content"])
