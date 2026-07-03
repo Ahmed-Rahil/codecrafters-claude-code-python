@@ -64,7 +64,7 @@ def main():
             for tool_call in chat.choices[0].message.tool_calls :
                 tool = tool_call.function.name
 
-                if tool == "read" | "Read":
+                if tool == "read" or "Read":
                     argument_file_path = json.loads(tool_call.function.arguments)
                     with open(argument_file_path["file_path"], "r", encoding="utf-8") as file:
                         content = file.read()
