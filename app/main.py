@@ -109,6 +109,7 @@ def main():
             })
 
         tool_results = []
+        did_write = False
 
         for tool_call in message.tool_calls:
             if tool_call.function.name == "Read":
@@ -131,6 +132,7 @@ def main():
                 args = json.loads(tool_call.function.arguments)
                 with open(args["file_path"], "w", encoding="utf-8") as file:
                     file.write(args["content"])
+                did_write = True
 
                 tool_results.append({
                     "type": "tool_result",
@@ -153,14 +155,9 @@ def main():
                     }
                 ],
             })
-        # You can use print statements as follows for debugging, they'll be visible when running tests.
-        print("Logs from your program will appear here!", file=sys.stderr)
-        # print(f"\n\n prompt given to llm is : \n {messages} + {tools}" )
-        # if not chat.choices or len(chat.choices) == 0:
-        #     print("response from llm : ", chat.choices[0].message.content) # give None when tool call
-        #     print(f"\n\n complete message history : {messages}")
 
-        #print(chat.choices[0].message.tool_calls[0].function.name)
+        if did_write:
+            break
 
     # TODO: Uncomment the following line to pass the first stage
     # print(chat.choices[0].message.content)
