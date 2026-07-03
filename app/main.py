@@ -44,11 +44,11 @@ def main():
 
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
-    elif not chat.choices[0].tool_calls:
-        print(chat.choices[0].content.message)
+    elif not chat.choices[0].message.tool_calls:
+        print(chat.choices[0].message.content)
     else:
-        tool = chat.choices[0].tool_calls[0].function.name
-        argument_file_path = chat.choices[0].tool_calls[0].function.arguments.file_path
+        tool = chat.choices[0].message.tool_calls[0].function.name
+        argument_file_path = chat.choices[0].message.tool_calls[0].function.arguments.file_path
         with open(argument_file_path, "r", encoding="utf-8") as file:
             content = file.read()
             print(content)
