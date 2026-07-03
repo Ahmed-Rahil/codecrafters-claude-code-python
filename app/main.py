@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import json
 
 from openai import OpenAI
 
@@ -48,8 +49,8 @@ def main():
         print(chat.choices[0].message.content)
     else:
         tool = chat.choices[0].message.tool_calls[0].function.name
-        argument_file_path = chat.choices[0].message.tool_calls[0].function.arguments.file_path
-        with open(argument_file_path, "r", encoding="utf-8") as file:
+        argument_file_path = json.loads(chat.choices[0].message.tool_calls[0].function.arguments)
+        with open(argument_file_path["file_path"], "r", encoding="utf-8") as file:
             content = file.read()
             print(content)
 
