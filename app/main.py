@@ -24,14 +24,9 @@ def main():
 
     # OPENAI CLIENT init
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
-    tool_call_response = ""
-
-    while True:
-        #CHAT INIT
-        chat = client.chat.completions.create(
-            model="anthropic/claude-haiku-4.5",
-            messages = [{"role": "user", "content": args.p, "tool_call_response" : tool_call_response}],
-            tools = [
+    # tool_call_response = ""
+    messages = [{"role": "user", "content": args.p}],
+    tools = [
                 {
     "type": "function",
     "function": {
@@ -50,6 +45,12 @@ def main():
     }
     }
     ]
+
+    while True:
+        #CHAT INIT
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages = messages
         )
 
         # Response Parsing
@@ -57,25 +58,35 @@ def main():
             raise RuntimeError("no choices in response")
         
         elif not chat.choices[0].message.tool_calls:
+            messages.append({
+                "role":"assistant",
+                "content": chat.choices[0].message.content
+            })
             print(chat.choices[0].message.content)
             exit
 
         else:
             for tool_call in chat.choices[0].message.tool_calls :
                 tool = tool_call.function.name
+                tool_call_id = tool_call.id
 
                 if tool == "read" or "Read":
                     argument_file_path = json.loads(tool_call.function.arguments)
+
                     with open(argument_file_path["file_path"], "r", encoding="utf-8") as file:
                         content = file.read()
-                        tool_call_response += content
+                        messages.append({
+                            "role":"tool",
+                            "tool_call_id" : tool_call_id,
+                            "content" : content
+                        })
                         print(content)
 
 
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
         print("Logs from your program will appear here!", file=sys.stderr)
-        print(chat.choices[0].message.content)
+        print(chat.choices[0].message.content) # give None when tool call
         print(chat.choices[0].message.tool_calls[0].function.name)
 
     # TODO: Uncomment the following line to pass the first stage
