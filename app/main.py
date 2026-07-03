@@ -68,7 +68,8 @@ def main():
         
         messages.append({
                 "role":"assistant",
-                "content": chat.choices[0].message.content
+                "content": message.content,
+                "tool_calls": message.tool_calls
             })
 
         
