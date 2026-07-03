@@ -119,7 +119,12 @@ def main():
                 tool_results.append({
                     "type": "tool_result",
                     "tool_use_id": tool_call.id,
-                    "content": content,
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": content,
+                        }
+                    ],
                 })
 
             elif tool_call.function.name == "Write":
@@ -130,13 +135,23 @@ def main():
                 tool_results.append({
                     "type": "tool_result",
                     "tool_use_id": tool_call.id,
-                    "content": "written",
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": "written",
+                        }
+                    ],
                 })
 
         if tool_results:
             messages.append({
                 "role": "user",
-                "content": tool_results,
+                "content": tool_results + [
+                    {
+                        "type": "text",
+                        "text": "continue",
+                    }
+                ],
             })
         # You can use print statements as follows for debugging, they'll be visible when running tests.
         print("Logs from your program will appear here!", file=sys.stderr)
