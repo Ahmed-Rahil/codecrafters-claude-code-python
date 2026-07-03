@@ -94,33 +94,36 @@ def main():
                 "tool_calls": message.tool_calls
             })
 
-        
-        for tool_call in message.tool_calls :
+        tool_results = []
 
+        for tool_call in message.tool_calls:
             if tool_call.function.name == "Read":
-                argument_file_path = json.loads(tool_call.function.arguments)
-
-                with open(argument_file_path["file_path"], "r", encoding="utf-8") as file:
+                args = json.loads(tool_call.function.arguments)
+                with open(args["file_path"], "r", encoding="utf-8") as file:
                     content = file.read()
-                    messages.append({
-                        "role":"user",
-                        "content":[
-                            {
-                                "type":"tool_result",
-                                "tool_use_id": tool_call.id,
-                                "content": content
-                            }
-                        ]
-                    })
-                        #print(content)
+
+                tool_results.append({
+                    "type": "tool_result",
+                    "tool_use_id": tool_call.id,
+                    "content": content,
+                })
+
             elif tool_call.function.name == "Write":
                 args = json.loads(tool_call.function.arguments)
                 with open(args["file_path"], "w", encoding="utf-8") as file:
                     file.write(args["content"])
 
+                tool_results.append({
+                    "type": "tool_result",
+                    "tool_use_id": tool_call.id,
+                    "content": "written",
+                })
 
-
-
+        if tool_results:
+            messages.append({
+                "role": "user",
+                "content": tool_results,
+            })
         # You can use print statements as follows for debugging, they'll be visible when running tests.
         print("Logs from your program will appear here!", file=sys.stderr)
         # print(f"\n\n prompt given to llm is : \n {messages} + {tools}" )
