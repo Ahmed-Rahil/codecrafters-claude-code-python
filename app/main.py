@@ -25,7 +25,7 @@ def main():
     # OPENAI CLIENT init
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
     # tool_call_response = ""
-    messages = [{"role": "user", "content": args.p}],
+    messages = [{"role": "user", "content": args.p},
     tools = [
                 {
     "type": "function",
@@ -44,7 +44,7 @@ def main():
         }
     }
     }
-    ]
+    ]]
 
     while True:
         #CHAT INIT
