@@ -25,7 +25,7 @@ def main():
     # OPENAI CLIENT init
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
     # tool_call_response = ""
-    messages = [{"role": "user", "content": args.p},
+    messages = [{"role": "user", "content": args.p}]
     tools = [
                 {
     "type": "function",
@@ -44,13 +44,13 @@ def main():
         }
     }
     }
-    ]]
+    ]
 
     while True:
         #CHAT INIT
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
-            messages = messages
+            messages = messages + tools
         )
 
         # Response Parsing
