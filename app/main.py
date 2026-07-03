@@ -24,7 +24,13 @@ def main():
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
     
     # Message history array
-    messages = [{"role": "user", "content": args.p}]
+    messages = [
+        {
+            "role": "system",
+            "content": "You are a coding assistant. Always use the available tools to inspect files and make changes. Never answer with plain text when a tool can be used.",
+        },
+        {"role": "user", "content": args.p},
+    ]
 
     #tools array
     tools = [
@@ -73,7 +79,8 @@ def main():
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages = messages,
-            tools = tools
+            tools = tools,
+            tool_choice = "required"
         )
 
         #response from llm api call 
