@@ -55,7 +55,7 @@ def main():
             tools = tools
         )
 
-        message = chat.choice[0].message
+        message = chat.choices[0].message
 
         # Response Parsing
         if not chat.choices or len(chat.choices) == 0:
