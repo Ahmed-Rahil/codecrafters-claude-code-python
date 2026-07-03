@@ -88,10 +88,24 @@ def main():
             print(message.content)
             break
         
+        assistant_content = []
+        if message.content:
+            assistant_content.append({
+                "type": "text",
+                "text": message.content,
+            })
+
+        for tool_call in message.tool_calls:
+            assistant_content.append({
+                "type": "tool_use",
+                "id": tool_call.id,
+                "name": tool_call.function.name,
+                "input": json.loads(tool_call.function.arguments),
+            })
+
         messages.append({
-                "role":"assistant",
-                "content": message.content,
-                "tool_calls": message.tool_calls
+                "role": "assistant",
+                "content": assistant_content,
             })
 
         tool_results = []
