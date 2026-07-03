@@ -24,9 +24,9 @@ def main():
 
     # OPENAI CLIENT init
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
-    # tool_call_response = ""
+    
     messages = [{"role": "user", "content": args.p}]
-    tools_response =[]
+
     tools = [
                 {
     "type": "function",
@@ -51,37 +51,40 @@ def main():
         #CHAT INIT
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
-            messages = messages + tools
+            messages = messages,
+            tools = tools
         )
+
+        message = chat.choice[0].message
 
         # Response Parsing
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
         
-        elif not chat.choices[0].message.tool_calls:
-            messages.append({
+        elif not message.tool_calls:
+            
+            print(message.content)
+            break
+        
+        messages.append({
                 "role":"assistant",
                 "content": chat.choices[0].message.content
             })
-            print(chat.choices[0].message.content)
-            exit
 
-        else:
-            for tool_call in chat.choices[0].message.tool_calls :
-                tool = tool_call.function.name
-                tool_call_id = tool_call.id
+        
+        for tool_call in message.tool_calls :
 
-                if tool == "read" or "Read":
-                    argument_file_path = json.loads(tool_call.function.arguments)
+            if tool_call.function.name == "Read":
+                argument_file_path = json.loads(tool_call.function.arguments)
 
-                    with open(argument_file_path["file_path"], "r", encoding="utf-8") as file:
-                        content = file.read()
-                        messages.append({
-                            "role":"tool",
-                            "tool_call_id" : tool_call_id,
-                            "content" : content
-                        })
-                        print(content)
+                with open(argument_file_path["file_path"], "r", encoding="utf-8") as file:
+                    content = file.read()
+                    messages.append({
+                        "role":"tool",
+                        "tool_call_id" : tool_call.id,
+                        "content" : content
+                    })
+                        #print(content)
 
 
 
