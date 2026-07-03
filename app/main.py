@@ -14,6 +14,8 @@ def main():
     p.add_argument("-p", required=True)
     args = p.parse_args()
 
+    print(f"[debug] prompt: {args.p}", file=sys.stderr)
+
 
     # Missing API key Error
     if not API_KEY:
@@ -75,6 +77,7 @@ def main():
     ]
 
     while True:
+        print(f"[debug] message_count={len(messages)}", file=sys.stderr)
         #CHAT INIT
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
@@ -83,15 +86,19 @@ def main():
             tool_choice = "required"
         )
 
+        print(f"[debug] raw response choices={len(chat.choices) if chat.choices else 0}", file=sys.stderr)
+
         #response from llm api call 
         message = chat.choices[0].message
+        print(f"[debug] assistant content={message.content!r}", file=sys.stderr)
+        print(f"[debug] tool_calls={len(message.tool_calls) if message.tool_calls else 0}", file=sys.stderr)
 
         # Response Parsing
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
         
         elif not message.tool_calls:
-            
+            print("[debug] no tool_calls; printing final content and exiting loop", file=sys.stderr)
             print(message.content)
             break
         
@@ -103,6 +110,7 @@ def main():
             })
 
         for tool_call in message.tool_calls:
+            print(f"[debug] tool_use name={tool_call.function.name} id={tool_call.id} args={tool_call.function.arguments}", file=sys.stderr)
             assistant_content.append({
                 "type": "tool_use",
                 "id": tool_call.id,
@@ -121,8 +129,10 @@ def main():
         for tool_call in message.tool_calls:
             if tool_call.function.name == "Read":
                 args = json.loads(tool_call.function.arguments)
+                print(f"[debug] reading file={args['file_path']}", file=sys.stderr)
                 with open(args["file_path"], "r", encoding="utf-8") as file:
                     content = file.read()
+                print(f"[debug] read {len(content)} chars", file=sys.stderr)
 
                 tool_results.append({
                     "type": "tool_result",
@@ -137,9 +147,11 @@ def main():
 
             elif tool_call.function.name == "Write":
                 args = json.loads(tool_call.function.arguments)
+                print(f"[debug] writing file={args['file_path']} content_len={len(args['content'])}", file=sys.stderr)
                 with open(args["file_path"], "w", encoding="utf-8") as file:
                     file.write(args["content"])
                 did_write = True
+                print("[debug] write completed", file=sys.stderr)
 
                 tool_results.append({
                     "type": "tool_result",
@@ -153,6 +165,7 @@ def main():
                 })
 
         if tool_results:
+            print(f"[debug] appending {len(tool_results)} tool_results", file=sys.stderr)
             messages.append({
                 "role": "user",
                 "content": tool_results + [
@@ -164,6 +177,7 @@ def main():
             })
 
         if did_write:
+            print("[debug] did_write=True; breaking loop", file=sys.stderr)
             break
 
     # TODO: Uncomment the following line to pass the first stage
