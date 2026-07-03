@@ -108,7 +108,7 @@ def main():
                         "content" : content
                     })
                         #print(content)
-            if tool_call.fuction.name == "Write":
+            if tool_call.function.name == "Write":
                 args = json.loads(tool_call.function.arguments)
                 with open(args["file_path"], "w", encoding="utf-8") as file:
                     file.write(args["content"])
