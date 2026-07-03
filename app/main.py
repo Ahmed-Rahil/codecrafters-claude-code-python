@@ -14,48 +14,67 @@ def main():
     p.add_argument("-p", required=True)
     args = p.parse_args()
 
+    # Propmt
+    
+
+    # Missing API key Error
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
+
+    # OPENAI CLIENT init
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+    tool_call_response = ""
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools = [
-            {
-  "type": "function",
-  "function": {
-    "name": "Read",
-    "description": "Read and return the contents of a file",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "file_path": {
-          "type": "string",
-          "description": "The path to the file to read"
+    while True:
+        #CHAT INIT
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages = [{"role": "user", "content": args.p, "tool_call_response" : tool_call_response}],
+            tools = [
+                {
+    "type": "function",
+    "function": {
+        "name": "Read",
+        "description": "Read and return the contents of a file",
+        "parameters": {
+        "type": "object",
+        "properties": {
+            "file_path": {
+            "type": "string",
+            "description": "The path to the file to read"
+            }
+        },
+        "required": ["file_path"]
         }
-      },
-      "required": ["file_path"]
     }
-  }
-}
-]
-    )
+    }
+    ]
+        )
 
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
-    elif not chat.choices[0].message.tool_calls:
-        print(chat.choices[0].message.content)
-    else:
-        tool = chat.choices[0].message.tool_calls[0].function.name
-        argument_file_path = json.loads(chat.choices[0].message.tool_calls[0].function.arguments)
-        with open(argument_file_path["file_path"], "r", encoding="utf-8") as file:
-            content = file.read()
-            print(content)
+        # Response Parsing
+        if not chat.choices or len(chat.choices) == 0:
+            raise RuntimeError("no choices in response")
+        
+        elif not chat.choices[0].message.tool_calls:
+            print(chat.choices[0].message.content)
+            exit
+
+        else:
+            for tool_call in chat.choices[0].message.tool_calls :
+                tool = tool_call.function.name
+
+                if tool == "read" | "Read":
+                    argument_file_path = json.loads(tool_call.function.arguments)
+                    with open(argument_file_path["file_path"], "r", encoding="utf-8") as file:
+                        content = file.read()
+                        tool_call_response += content
+                        print(content)
+
+
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+        print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
     # print(chat.choices[0].message.content)
