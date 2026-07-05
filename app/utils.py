@@ -1,12 +1,60 @@
 import json
 import os
+from pathlib import Path
+
+
+DEFAULT_TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "Read",
+            "description": "Read the contents of a file.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "file_path": {
+                        "type": "string",
+                        "description": "Path to the file to read.",
+                    }
+                },
+                "required": ["file_path"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "Write",
+            "description": "Write content to a file.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "file_path": {
+                        "type": "string",
+                        "description": "Path to the file to write.",
+                    },
+                    "content": {
+                        "type": "string",
+                        "description": "Content to write into the file.",
+                    },
+                },
+                "required": ["file_path", "content"],
+                "additionalProperties": False,
+            },
+        },
+    },
+]
 
 
 def get_tools() -> list:
-    script_path = os.path.dirname(os.path.abspath(__file__))
-    tools_path = os.path.join(script_path, "tools.json")
+    script_path = Path(__file__).resolve().parent
+    tools_path = script_path / "tools.json"
 
-    with open(tools_path) as tools_file:
+    if not tools_path.exists():
+        return DEFAULT_TOOLS
+
+    with tools_path.open() as tools_file:
         return json.load(tools_file)
 
 
