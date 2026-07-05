@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 from pathlib import Path
 
 
@@ -44,6 +45,23 @@ DEFAULT_TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "Bash",
+            "description": "Execute a shell command",
+            "parameters": {
+                "type": "object",
+                "required": ["command"],
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "description": "The command to execute",
+                    }
+                },
+            },
+        },
+    },
 ]
 
 
@@ -69,3 +87,22 @@ def write_file(file_path: str, content: str) -> str:
         file.write(content)
 
     return f"Successfully wrote to {file_path}"
+
+
+def run_bash_command(command: str) -> str:
+    result = subprocess.run(
+        command,
+        shell=True,
+        cwd=os.getcwd(),
+        capture_output=True,
+        text=True,
+    )
+
+    output = f"{result.stdout}{result.stderr}".strip()
+    if output:
+        return output
+
+    if result.returncode == 0:
+        return ""
+
+    return f"Command failed with exit code {result.returncode}"
